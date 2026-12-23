@@ -1,0 +1,29 @@
+import 'package:flutter/material.dart';
+
+import 'screens/login_screen.dart';
+import 'screens/splash_screen.dart';
+
+void main() {
+  runApp(const BillTrackWebApp());
+}
+
+class BillTrackWebApp extends StatelessWidget {
+  const BillTrackWebApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'BillTrackWeb',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorSchemeSeed: Colors.indigo,
+        useMaterial3: true,
+      ),
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const SplashScreen(),
+        '/login': (context) => const LoginScreen(),
+      },
+    );
+  }
+}
