@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_sizes.dart';
+import '../widgets/responsive_page.dart';
 
 const _pageBackground = Color(0xFFF5F5F5);
 const _accentOrange = Color(0xFFFF7F41);
@@ -165,92 +166,75 @@ class _OnboardingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sz = AppSizes.of(context);
-    final windowWidth = MediaQuery.sizeOf(context).width;
-    final sidePadding = AppSizes.horizontalPadding(windowWidth);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Image takes a share of the page height; the rest is text.
-        final imageHeight = constraints.maxHeight * 0.45;
-
-        // FittedBox scales the whole page down if it still does not fit,
-        // so nothing overflows on a small window.
-        return Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: SizedBox(
-              width: constraints.maxWidth - sidePadding * 2,
+    return ResponsivePage(
+      builder: (context, available) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: available.height * 0.45,
+            width: double.infinity,
+            child: Image.asset(page.image, fit: BoxFit.contain),
+          ),
+          SizedBox(height: sz.gap),
+          Text(
+            page.title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: sz.heading,
+              fontWeight: FontWeight.w800,
+              color: _textDark,
+            ),
+          ),
+          SizedBox(height: sz.gap),
+          if (page.description != null)
+            Text(
+              page.description!,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: sz.body,
+                height: 1.4,
+                color: _textDark,
+              ),
+            )
+          else
+            // Bullet block sits in the center; text inside is left-aligned.
+            Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    height: imageHeight,
-                    width: double.infinity,
-                    child: Image.asset(page.image, fit: BoxFit.contain),
-                  ),
-                  SizedBox(height: sz.gap),
-                  Text(
-                    page.title,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: sz.heading,
-                      fontWeight: FontWeight.w800,
-                      color: _textDark,
-                    ),
-                  ),
-                  SizedBox(height: sz.gap),
-                  if (page.description != null)
-                    Text(
-                      page.description!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: sz.body,
-                        height: 1.4,
-                        color: _textDark,
-                      ),
-                    )
-                  else
-                    // Bullet block sits in the center; text inside is left-aligned.
-                    Center(
-                      child: Column(
+                  for (final bullet in page.bullets!)
+                    Padding(
+                      padding: EdgeInsets.only(bottom: sz.gap / 2),
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          for (final bullet in page.bullets!)
-                            Padding(
-                              padding: EdgeInsets.only(bottom: sz.gap / 2),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Icon(
-                                    Icons.arrow_circle_right_outlined,
-                                    color: _accentOrange,
-                                    size: sz.body * 1.4,
-                                  ),
-                                  SizedBox(width: sz.gap / 2),
-                                  Flexible(
-                                    child: Text(
-                                      bullet,
-                                      style: TextStyle(
-                                        fontSize: sz.body,
-                                        height: 1.4,
-                                        color: _mutedGrey,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                          Icon(
+                            Icons.arrow_circle_right_outlined,
+                            color: _accentOrange,
+                            size: sz.body * 1.4,
+                          ),
+                          SizedBox(width: sz.gap / 2),
+                          Flexible(
+                            child: Text(
+                              bullet,
+                              style: TextStyle(
+                                fontSize: sz.body,
+                                height: 1.4,
+                                color: _mutedGrey,
                               ),
                             ),
+                          ),
                         ],
                       ),
                     ),
                 ],
               ),
             ),
-          ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
